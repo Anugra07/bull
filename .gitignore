@@ -34,3 +34,7 @@ coverage/
 .build/
 .env
 frontend/.env
+.vercel
+
+/.env.local
+*.tsbuildinfo

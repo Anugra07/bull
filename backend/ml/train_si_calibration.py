@@ -170,8 +170,7 @@ def train_si_models():
     df = fetch_verra_training_data()
     
     if df is None or len(df) < 20:
-        print("Insufficient Verra data. Using mock data for pipeline testing.")
-        df = generate_mock_si_data()
+        raise ValueError("Insufficient observed training data. No artifact written.")
     
     print(f"Total training samples: {len(df)}")
     print(f"Ecosystems: {df['ecosystem'].value_counts().to_dict()}")

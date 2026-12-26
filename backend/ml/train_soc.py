@@ -15,7 +15,7 @@ sys.path.append(os.path.join(os.getcwd(), 'backend'))
 try:
     from supabase import create_client, Client
 except ImportError:
-    print("supabase-py not found. Falling back to mock data.")
+    print("supabase-py not found. Measured training data is unavailable.")
     create_client = None
     Client = None
 
@@ -108,8 +108,7 @@ def train_soc_model():
     df = fetch_soc_data()
     
     if df is None or len(df) < 10:
-        print("Insufficient real data. Falling back to mock data.")
-        df = generate_mock_soc_data()
+        raise ValueError("Insufficient observed training data. No artifact written.")
         
     print(f"Training SOC model on {len(df)} samples...")
     

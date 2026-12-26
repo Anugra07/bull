@@ -1,19 +1,28 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
-  reactStrictMode: true,
-  transpilePackages: ['@supabase/supabase-js'],
-  webpack: (config, { isServer }) => {
-    // Fix for Supabase module resolution
-    if (!isServer) {
-      config.resolve.fallback = {
-        ...config.resolve.fallback,
-        fs: false,
-        net: false,
-        tls: false,
-      };
-    }
-    return config;
+export default {
+  poweredByHeader: false,
+  serverExternalPackages: ["geotiff"],
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
+          },
+          {
+            key: "Permissions-Policy",
+            value: "geolocation=(), camera=(), microphone=()",
+          },
+        ],
+      },
+    ];
+  },
+  async redirects() {
+    return ["/login", "/signup", "/dashboard", "/projects/:id"].map(
+      (source) => ({ source, destination: "/saved", permanent: false }),
+    );
   },
 };
-
-export default nextConfig;

@@ -81,23 +81,27 @@ class InferenceEngine:
         self.soc_model = None
         self.si_models = {}
 
-        gedi_err = None
+        # Historical joblib files contain no verified field-validation provenance.
+        # Never deserialize these by default. Explicit opt-in is for isolated research only.
+        trusted = os.getenv("BULL_TRUST_LOCAL_RESEARCH_MODELS") == "1"
+        disabled = None if trusted else "Unverified research artifact disabled"
+        gedi_err = disabled
         try:
-            if os.path.exists(gedi_path):
+            if trusted and os.path.exists(gedi_path):
                 self.gedi_model = joblib.load(gedi_path)
         except Exception as e:
             gedi_err = str(e)
 
-        soc_err = None
+        soc_err = disabled
         try:
-            if os.path.exists(soc_path):
+            if trusted and os.path.exists(soc_path):
                 self.soc_model = joblib.load(soc_path)
         except Exception as e:
             soc_err = str(e)
 
-        si_err = None
+        si_err = disabled
         try:
-            if os.path.exists(si_path):
+            if trusted and os.path.exists(si_path):
                 loaded_si = joblib.load(si_path)
                 if isinstance(loaded_si, dict):
                     self.si_models = loaded_si

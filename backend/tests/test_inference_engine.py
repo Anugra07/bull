@@ -12,6 +12,13 @@ from app.services.inference import InferenceEngine  # noqa: E402
 
 
 class InferenceEngineTests(unittest.TestCase):
+    def test_unverified_repository_artifacts_are_never_loaded_by_default(self):
+        from unittest.mock import patch
+        with patch.dict("os.environ", {"BULL_TRUST_LOCAL_RESEARCH_MODELS": "0"}), patch("joblib.load") as loader:
+            status = InferenceEngine().status()
+            loader.assert_not_called()
+            self.assertFalse(any(m["ready"] for m in status["models"].values()))
+
     def test_feature_frame_alignment_and_one_hot(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             engine = InferenceEngine(model_dir=tmp)

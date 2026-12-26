@@ -1,0 +1,22 @@
+{
+  "dataset": "https://jeromechave.github.io/pantropical_allometry/Chave_GCB_Direct_Harvest_Data.csv",
+  "sha256": "a6b7a1de274bd5aa13ae536b1dcba0c77cabea3df2d08f49ad1b7e955b4d36bf",
+  "trees": 4004,
+  "sites": 58,
+  "baseline": {
+    "maeKg": 453.74552310409126,
+    "rmseKg": 1983.2484628145896,
+    "biasKg": 126.96026099450631,
+    "medianAbsPct": 33.53958469600265,
+    "meanSiteMAEkg": 580.2422013189433
+  },
+  "full": {
+    "maeKg": 284.89089539104907,
+    "rmseKg": 1236.6597193890746,
+    "biasKg": -4.872857105300541,
+    "medianAbsPct": 22.978606855682422,
+    "meanSiteMAEkg": 367.0179641236123
+  },
+  "scale": 0.06729774961815238,
+  "power": 0.9758913583054805
+}
