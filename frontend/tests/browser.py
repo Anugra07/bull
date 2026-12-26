@@ -78,7 +78,7 @@ with sync_playwright() as pw:
         f.set_input_files(
             {"name": "invalid.geojson", "mimeType": "application/json", "buffer": b"{}"}
         )
-        expect(p.get_by_role("alert")).to_be_visible()
+        expect(p.locator("main").get_by_role("alert")).to_be_visible()
         f.set_input_files(
             {
                 "name": "example.geojson",
@@ -87,7 +87,7 @@ with sync_playwright() as pw:
             }
         )
         expect(btn(p, "Run analysis")).to_be_visible()
-        if w > 500:
+        if w > 500 and "offline" not in sys.argv:
             p.get_by_label("Parcel name").fill("Repeat test")
             t = time.monotonic()
             with p.expect_response("**/api/analyze", timeout=75000) as r:

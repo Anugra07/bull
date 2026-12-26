@@ -1,102 +1,28 @@
-# Bull - Carbon Offset Land Analyzer
+# Bull · Forest carbon screening
 
-## Quick Start
+Bull helps field teams choose where to check a map against an inventory. Draw a boundary or import a GeoJSON or KML file, compare ten annual biomass maps, check greenness against a cloud-filtered Sentinel-2 scene and export the result.
 
-### Running the Application
+![Example screening in Kodagu, with an illustrative boundary and real satellite estimates](docs/workspace.png)
 
-Simply run the startup script:
+The illustrative Harangi Ridge parcel is 805.73 hectares. It implies no ownership or partnership. The example contains modified Copernicus Sentinel data (2025), OpenStreetMap attribution and derived CTrees estimates.
 
-```bash
-./start.sh
-```
+## Run an evaluation
 
-This will start both the backend and frontend servers automatically.
+Use Node.js 24 and npm. Run `./start.sh` for a checked build on http://127.0.0.1:3000. For development, run `cd frontend && npm ci && npm run dev`. The Next.js application includes its own analysis API. No Supabase, Earth Engine or cloud account is required.
 
-**URLs:**
-- Frontend: http://localhost:3000
-- Backend API: http://localhost:8000
-- API Documentation: http://localhost:8000/docs
+[Customer deployment guide](frontend/PILOT.md) · [Evidence and limitations](validation/README.md) · [Research workspace](https://bull-zeta.vercel.app)
 
-**To stop both servers:** Press `Ctrl+C` in the terminal
+The public workspace is a noncommercial research demonstration. Evaluate a customer-hosted instance behind an authenticated gateway before using any sensitive data. To discuss a field comparison on existing infrastructure, [contact Anugra](mailto:anugragupta07@gmail.com?subject=Bull%20field%20evaluation).
 
----
+## What changed
 
-## Manual Setup (if needed)
+- November 2025 introduced map drawing, stock accounting, trend, fire and baseline heuristics. The old commit messages include a percentage claim without a reproducible field benchmark.
+- February 2026 added India-oriented training, GEDI correction, soil downscaling, stocking models and a redesigned interface. Trainers could generate artificial labels on data failure. The bundled metadata cannot substantiate deployment accuracy.
+- March 2026 adjusted Earth Engine integration and startup. During the December audit the configured database no longer resolved and the separate API served an older route set. No old records were deleted or migrated.
+- Version 2 replaces that dependency chain with direct raster reads, overlap weighting, explicit coverage checks, geographic holdouts for tree biomass, an annual no-change reference and editable planning assumptions. Risk, soil and long-term calculations require your own inputs. Feedback, validation and reporting are separated from the static example. Reports stay in browser storage until exported.
 
-### Backend Setup
+The old FastAPI, Supabase and Earth Engine code and earlier method notes are historical research only. The old routes are not part of the release. Do not start the legacy API against confidential projects. Verified tenant isolation, data rights and measurement provenance would be prerequisites to reactivating it. Historical model deserialization is disabled by default.
 
-```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
-```
+## Limits
 
-### Frontend Setup
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
----
-
-## Environment Variables
-
-Create a `.env` file in the `backend` directory with:
-
-```env
-# Google Earth Engine
-GEE_SERVICE_ACCOUNT=your-service-account@your-project.iam.gserviceaccount.com
-GEE_PRIVATE_KEY={"type":"service_account",...}
-
-# Supabase
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_ANON_KEY=your-anon-key
-```
-
-Create a `.env.local` file in the `frontend` directory with:
-
-```env
-NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-```
-
----
-
-## Features
-
-- ✅ **Environmental Metrics**: NDVI, EVI, Biomass, Canopy Height, SOC, Rainfall
-- ✅ **Time-Series Trends**: 5-year NDVI trends, fire detection, rainfall anomalies
-- ✅ **Carbon Offset Potential**: Ecosystem-specific sequestration calculations
-- ✅ **MRV Baseline**: Baseline vs. Project carbon stock with additionality (carbon credits)
-- ✅ **Risk Assessment**: Fire risk, drought risk, trend loss adjustments
-
----
-
-## Technology Stack
-
-**Frontend:**
-- Next.js
-- React
-- Tailwind CSS
-- TypeScript
-
-**Backend:**
-- FastAPI (Python)
-- Google Earth Engine
-- Supabase
-- GeoPandas, Shapely, Rasterio
-
----
-
-## Documentation
-
-See `PARAMETERS_DOCUMENTATION.md` for detailed information about:
-- Data sources
-- Carbon calculation methodology
-- Time-series analysis
-- MRV baseline scenarios
+Use for triage. No registry issuance, credit valuation, blue-carbon measurement, independently verified parcel accuracy or guarantees of future growth. A mapped change can be smaller than sensor and model error. Confirm decisions using dated field measurements and an applicable methodology.

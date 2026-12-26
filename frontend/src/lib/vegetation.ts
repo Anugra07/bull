@@ -25,7 +25,22 @@ export function ndvi(red: number, nir: number) {
 }
 // Independent greenness check. No optical index is substituted for biomass.
 export async function vegetation(shape: Shape): Promise<Vegetation> {
-  const signal = AbortSignal.timeout(48000);
+  const signal = AbortSignal.timeout(49000);
+  try {
+    return await queryScene(
+      shape,
+      AbortSignal.any([signal, AbortSignal.timeout(22000)]),
+    );
+  } catch (e) {
+    if (e instanceof Error && e.message.startsWith("No clear")) throw e;
+    if (signal.aborted) throw e;
+    return queryScene(shape, signal);
+  }
+}
+async function queryScene(
+  shape: Shape,
+  signal: AbortSignal,
+): Promise<Vegetation> {
   const query = new URLSearchParams({
     collections: "sentinel-2-l2a",
     bbox: bounds(shape).join(","),
@@ -74,7 +89,8 @@ export async function vegetation(shape: Shape): Promise<Vegetation> {
       )
     )
       throw Error("Unexpected scene");
-    const tif = await fromUrl(url, { allowFullFile: false }, signal);
+    const options = { allowFullFile: false, blockSize: 65536 };
+    const tif = await fromUrl(url, options, signal);
     const img = await tif.getImage();
     const [x, y] = img.getOrigin(),
       [dx, dy] = img.getResolution();
