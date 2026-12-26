@@ -10,7 +10,7 @@ export default {
           { key: "X-Content-Type-Options", value: "nosniff" },
           {
             key: "Content-Security-Policy",
-            value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
+            value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; connect-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self'",
           },
           {
             key: "Permissions-Policy",

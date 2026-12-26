@@ -204,3 +204,76 @@ test("upstream failure returns a retryable error and never invents data", async 
   assert.equal(data.series, undefined);
   assert.ok(network.mock.callCount() > 0);
 });
+
+import { workerPool } from "../src/lib/traffic";
+import { compare, template } from "../src/lib/comparison";
+import { demo } from "../src/lib/projects";
+test("limit chunked input by UTF-8 bytes and reject unsupported layers", async () => {
+  const invoke = (body: string, query = "") =>
+    POST(
+      new Request("https://localhost/api/analyze" + query, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+      }),
+    );
+  assert.equal((await invoke("é".repeat(33000))).status, 413);
+  assert.equal((await invoke("{}", "?layer=wind")).status, 400);
+});
+test("workers share identical reads and release failed and completed jobs", async () => {
+  const run = workerPool(1);
+  let calls = 0;
+  const job = async () => ++calls;
+  const all = Array.from({ length: 100 }, () => run("a", job));
+  assert.equal(run("b", job), null);
+  assert.deepEqual(await Promise.all(all), Array(100).fill(1));
+  await assert.rejects(
+    run("b", async () => {
+      throw Error("network");
+    })!,
+  );
+  assert.equal(await run("a", job), 2);
+});
+const parcels = [
+  {
+    ...demo,
+    id: "a",
+    shape: polygon,
+    report: {
+      ...demo.report,
+      series: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+    },
+  },
+  {
+    ...demo,
+    id: "b",
+    shape: { ...polygon, coordinates: [ring(0.02)] },
+    report: {
+      ...demo.report,
+      series: [20, 21, 22, 23, 24, 25, 26, 27, 28, 29],
+    },
+  },
+];
+const fields = template(parcels).split("\r\n")[0] + "\n";
+test("survey years, ranking, error sign and paired comparison", () => {
+  const r = compare(parcels, fields + "a,2016,10,9\nb,2025,32,30");
+  assert.deepEqual(r.bull, { bias: -1, mae: 2, rmse: Math.sqrt(5) });
+  assert.equal(r.pairs[0].id, "b");
+  assert.equal(r.current?.mae, 1.5);
+  assert.equal(compare(parcels, fields + "a,2016,0,").current, null);
+  assert.equal(template([demo]), fields.trim());
+});
+test("invalid measurements, unknowns, duplicate sites and partial baselines fail closed", () => {
+  for (const row of [
+    "a,2026,9,",
+    "example,2020,13,",
+    "a,2019,,",
+    "a,2019,-1,",
+    "a,2022,1,2\na,2021,2,2",
+    "a,2022,1,2\nb,2022,3,",
+    "a,2020,NaN,",
+    "a,2020,0xff,",
+    "a,2020,2,3,4",
+  ])
+    assert.throws(() => compare(parcels, fields + row));
+});

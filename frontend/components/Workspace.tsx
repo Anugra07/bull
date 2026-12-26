@@ -1,6 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useState, useEffect, useRef } from "react";
+import { useSearchParams } from "next/navigation";
+import { useState, useEffect, useRef, Suspense } from "react";
 import {
   Pentagon,
   Upload,
@@ -28,9 +29,30 @@ import { Point, readShape, Shape, hectares, bounds } from "@/lib/parcel";
 import Results from "./Results";
 const ParcelMap = dynamic(() => import("./Map"), {
   ssr: false,
-  loading: () => <div className="mapload">Loading map…</div>,
+  loading: () => (
+    <div className="mapload">
+      <span role="status">Loading interactive map…</span>
+      <small>Modified Copernicus Sentinel data 2025</small>
+    </div>
+  ),
 });
-export default function Workspace({ selected }: { selected?: string }) {
+function Query({ select }: { select: (id: string | null) => void }) {
+  const id = useSearchParams().get("id");
+  useEffect(() => select(id), [id, select]);
+  return null;
+}
+export default function Workspace() {
+  const [selected, select] = useState<string | null>(null);
+  return (
+    <>
+      <Suspense fallback={null}>
+        <Query select={select} />
+      </Suspense>
+      <ParcelWorkspace key={selected || "home"} selected={selected} />
+    </>
+  );
+}
+function ParcelWorkspace({ selected }: { selected: string | null }) {
   const [project, display] = useState(demo),
     [pending, stage] = useState<Shape | null>(null);
   const [name, rename] = useState(""),
@@ -86,7 +108,7 @@ export default function Workspace({ selected }: { selected?: string }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(pending),
-        signal: c.signal,
+        signal: AbortSignal.any([c.signal, AbortSignal.timeout(60000)]),
       });
       if (!response.headers.get("content-type")?.includes("application/json"))
         throw Error("Analysis timed out. Please retry.");
@@ -106,9 +128,11 @@ export default function Workspace({ selected }: { selected?: string }) {
       if (!c.signal.aborted) {
         wait(false);
         warn(
-          err instanceof TypeError
-            ? "Connection lost. Please retry."
-            : (err as Error).message,
+          err instanceof DOMException && err.name === "TimeoutError"
+            ? "Analysis timed out. Your boundary is saved in this form. Please retry."
+            : err instanceof TypeError
+              ? "Connection lost. Please retry."
+              : (err as Error).message,
         );
       }
     }

@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import Compare from "@/components/Compare";
 import Link from "next/link";
 import { Download, Trash2, FolderClosed } from "lucide-react";
 import { Project, num, saved, persist, download } from "@/lib/projects";
@@ -64,6 +65,7 @@ export default function Saved() {
           </div>
         ))
       )}
+      <Compare key={list.map((p) => p.id).join(",")} parcels={list} />
       <Link className="btn dark" href="/">
         Open workspace →
       </Link>

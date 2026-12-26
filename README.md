@@ -14,6 +14,10 @@ Use Node.js 24 and npm. Run `./start.sh` for a checked build on http://127.0.0.1
 
 The public workspace is a noncommercial research demonstration. Evaluate a customer-hosted instance behind an authenticated gateway before using any sensitive data. To discuss a field comparison on existing infrastructure, [contact Anugra](mailto:anugragupta07@gmail.com?subject=Bull%20field%20evaluation).
 
+## Check a field season
+
+Save the analyzed boundaries and open **My parcels**. Download the comparison template and enter independent, same-year dry biomass estimates for each footprint. Optionally include the estimate from your current method. Bull calculates bias and error for both methods, ranks the biggest discrepancies and prints a review list. The CSV stays in the browser. The example is excluded. A small pilot can test a workflow. General accuracy requires independent, representative sites.
+
 ## What changed
 
 - November 2025 introduced map drawing, stock accounting, trend, fire and baseline heuristics. The old commit messages include a percentage claim without a reproducible field benchmark.

@@ -30,3 +30,13 @@ jobs:
           python3 -m pip install pandas numpy joblib
           cd ..
           python3 -m unittest discover -s backend/tests
+      - name: Browser regression checks with local fixtures
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          if ! curl -fsS http://127.0.0.1:3000/api/health; then
+            npm start -- -H 127.0.0.1 &
+            curl --retry 8 --retry-connrefused -fsS http://127.0.0.1:3000/api/health
+          fi
+          python3 tests/browser.py http://127.0.0.1:3000 offline
+          python3 tests/compare.py http://127.0.0.1:3000

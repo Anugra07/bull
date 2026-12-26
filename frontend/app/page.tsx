@@ -1,10 +1,5 @@
 import Workspace from "@/components/Workspace";
-export default async function Home({
-  searchParams,
-}: {
-  searchParams: Promise<{ id?: string }>;
-}) {
-  const { id } = await searchParams;
+export default function Home() {
   return (
     <>
       <link
@@ -14,7 +9,7 @@ export default async function Home({
         href="/harangi.webp"
         fetchPriority="high"
       />
-      <Workspace key={id || "demo"} selected={id} />
+      <Workspace />
     </>
   );
 }

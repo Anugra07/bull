@@ -3,23 +3,32 @@ import { analyze } from "@/lib/ctrees";
 export const maxDuration = 60;
 import { vegetation } from "@/lib/vegetation";
 // Per-worker burst bound. Use an authenticated gateway for customer installations.
-let busy = 0;
+import { maxBytes, readBody, workerPool } from "@/lib/traffic";
+const schedule = workerPool(3);
 let budget = 30;
 let last = Date.now();
 export async function POST(req: Request) {
   const reply = (body: unknown, status = 200) =>
-    Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+    Response.json(body, {
+      status,
+      headers: {
+        "Cache-Control": "no-store",
+        ...(status === 429 || status === 503 ? { "Retry-After": "15" } : {}),
+      },
+    });
   if (req.headers.get("content-type")?.split(";")[0] !== "application/json")
     return reply({ error: "Use GeoJSON." }, 415);
-  if (Number(req.headers.get("content-length")) > 65000)
+  if (Number(req.headers.get("content-length")) > maxBytes)
     return reply({ error: "Simplify the boundary." }, 413);
   if (req.headers.get("sec-fetch-site") === "cross-site")
     return reply({ error: "Open Bull to run the screen." }, 403);
+  const layer = new URL(req.url).searchParams.get("layer");
+  if (layer !== null && layer !== "vegetation" && layer !== "biomass")
+    return reply({ error: "Unknown analysis layer." }, 400);
   let shape;
   try {
-    const data = await req.text();
-    if (data.length > 65000)
-      return reply({ error: "Simplify the boundary." }, 413);
+    const data = await readBody(req);
+    if (data === null) return reply({ error: "Simplify the boundary." }, 413);
     shape = readShape(JSON.parse(data));
   } catch (err) {
     return reply(
@@ -35,16 +44,17 @@ export async function POST(req: Request) {
   const now = Date.now();
   budget = Math.min(30, budget + (now - last) / 2000);
   last = now;
-  if (busy >= 3 || budget < 1)
-    return reply({ error: "This server is busy. Retry in a minute." }, 429);
-  busy++;
+  const unavailable = () =>
+    reply({ error: "Server busy. Try again in 15 seconds." }, 429);
+  if (budget < 1) return unavailable();
   budget--;
+  const optical = layer === "vegetation";
+  const result = schedule(JSON.stringify([optical, shape]), () =>
+    optical ? vegetation(shape) : analyze(shape),
+  );
+  if (!result) return unavailable();
   try {
-    return reply(
-      new URL(req.url).searchParams.get("layer") === "vegetation"
-        ? await vegetation(shape)
-        : await analyze(shape),
-    );
+    return reply(await result);
   } catch (e) {
     const issue = e instanceof Error ? e.message : "";
     if (/^(Too few usable|No woody|Area check|No clear)/.test(issue))
@@ -56,11 +66,9 @@ export async function POST(req: Request) {
     return reply(
       {
         error:
-          "Satellite data is temporarily unavailable. Your boundary is still here. Retry in a moment.",
+          "Satellite data is temporarily unavailable. Your boundary is still here. Retry in 15 seconds.",
       },
       503,
     );
-  } finally {
-    busy--;
   }
 }

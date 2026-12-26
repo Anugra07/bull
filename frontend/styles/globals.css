@@ -919,3 +919,67 @@ details {
     padding-top: 5px;
   }
 }
+.mapload {
+  background: #263f30 url("/harangi.webp") 35% 70% / cover no-repeat;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+.mapload span,
+.mapload small {
+  background: #143e31;
+  padding: 8px 14px;
+  border-radius: 8px;
+}
+.mapload small {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  padding: 4px;
+  font-size: 10px;
+}
+.compare {
+  margin: 32px 0;
+  padding: clamp(14px, 3vw, 30px);
+  background: #edf4e9;
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+}
+.compare h2 {
+  margin: 0;
+  line-height: 1.25;
+}
+.compare table {
+  width: 100%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+  font-size: clamp(12px, 3vw, 16px);
+}
+.compare th:first-child,
+.compare caption {
+  text-align: left;
+}
+.compare td,
+.compare th {
+  padding: 9px 1px;
+  border-bottom: 1px solid #c3d1be;
+}
+.compare .row b {
+  white-space: nowrap;
+}
+.compare .row {
+  break-inside: avoid;
+}
+@media print {
+  article:has(.compare table) > :not(.compare),
+  .compare .instructions,
+  .compare button {
+    display: none;
+  }
+  .compare {
+    margin: 0;
+    padding: 0;
+  }
+}

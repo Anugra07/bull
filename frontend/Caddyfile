@@ -1,0 +1,32 @@
+# Single-customer gateway. Keep Node on loopback. Provision the certificate
+# and a bcrypt hash outside the checkout. No admin API or persisted config.
+{
+	admin off
+	persist_config off
+	auto_https disable_redirects
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 15s
+			idle 2m
+		}
+	}
+}
+
+https://{$BULL_HOST}:{$BULL_PORT:8443} {
+	bind {$BULL_BIND:127.0.0.1}
+	tls {$BULL_CERT} {$BULL_KEY}
+	request_body {
+		max_size 65000
+	}
+	basic_auth {
+		{$BULL_USER} {$BULL_HASH}
+	}
+	reverse_proxy 127.0.0.1:{$BULL_NODE_PORT:3000} {
+		header_up -Authorization
+		header_up -Cookie
+		transport http {
+			response_header_timeout 65s
+		}
+	}
+}

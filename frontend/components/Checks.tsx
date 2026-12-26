@@ -16,6 +16,7 @@ export function Greenness({ shape }: { shape: Shape }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(shape),
+        signal: AbortSignal.timeout(60000),
       });
       if (!res.headers.get("content-type")?.includes("application/json"))
         throw Error("Scene unavailable. Try again later.");

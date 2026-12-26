@@ -94,6 +94,10 @@ function Field({ r }: { r: Report }) {
     <div className="detail">
       <h2>Check a field inventory</h2>
       <p>
+        Have an independent estimate for the parcel? Save the boundary and
+        compare by year in <Link href="/saved">My parcels</Link>.
+      </p>
+      <p>
         Upload measured tropical trees from one plot. Use one row per tree and
         replace both example rows. The CSV stays in this browser.
       </p>
