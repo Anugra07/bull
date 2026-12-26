@@ -13,6 +13,47 @@ import {
 import L from "leaflet";
 import { Plus, Minus, LocateFixed, X, MapPin } from "lucide-react";
 import { bounds, grid, Shape, Point, Report } from "@/lib/parcel";
+const aerialBounds = L.latLngBounds([12.425, 75.802], [12.565, 75.946]);
+function BaseMap() {
+  const [loaded, ready] = useState(false);
+  const [failed, fail] = useState(false);
+  const [outside, setOutside] = useState(false);
+  const map = useMapEvents({
+    moveend() {
+      setOutside(!aerialBounds.contains(map.getBounds()));
+    },
+    resize() {
+      setOutside(!aerialBounds.contains(map.getBounds()));
+    },
+  });
+  return (
+    <>
+      {(failed || outside) && (
+        <TileLayer
+          attribution='&copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>'
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        />
+      )}
+      {!failed && (
+        <ImageOverlay
+          url="/harangi.webp"
+          bounds={aerialBounds}
+          className="satellite"
+          attribution="Modified Copernicus Sentinel data 2025"
+          eventHandlers={{
+            load: () => {
+              if (!loaded) {
+                ready(true);
+                setOutside(!aerialBounds.contains(map.getBounds()));
+              }
+            },
+            error: () => fail(true),
+          }}
+        />
+      )}
+    </>
+  );
+}
 type Props = {
   shape: Shape | null;
   report?: Report;
@@ -172,19 +213,7 @@ export default function ParcelMap(props: Props) {
       zoomControl={false}
       doubleClickZoom={false}
     >
-      <TileLayer
-        attribution='&copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
-      <ImageOverlay
-        url="/harangi.jpg"
-        bounds={[
-          [12.425, 75.802],
-          [12.565, 75.946],
-        ]}
-        className="satellite"
-        attribution="Modified Copernicus Sentinel data 2025"
-      />
+      <BaseMap />
       {shape && (
         <GeoJSON
           key={JSON.stringify(shape)}
