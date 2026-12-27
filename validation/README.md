@@ -48,3 +48,31 @@ Run the app, then execute `python tests/browser.py http://127.0.0.1:3000` from f
 ## Claims and follow-up
 
 [VM0047](https://verra.org/methodologies/vm0047-afforestation-reforestation-and-revegetation-v1-1/) and [VM0033](https://verra.org/methodologies/vm0033-methodology-for-tidal-wetland-and-seagrass-restoration-v2-1/) involve project-specific work beyond a stock estimate. Bull does not certify compliance. Follow the acceptance protocol in [the pilot guide](../frontend/PILOT.md). Confirm performance under the intended concurrency, retention, uptime and identity controls before an enterprise rollout.
+
+## External and geographic checks · 27 December 2026
+
+The released 2.1 inventory coefficients and forecast rules were frozen for these checks. No parameters were adjusted on the observations below. Run `cd frontend`, then `npm ci` and `npm test`. To inspect the individual estimates run `npx tsx -e 'console.log(require("./tests/validation/evaluate.ts").evaluation)'`.
+
+### Direct harvest
+
+[Burt et al. (2021), Table 1](https://doi.org/10.1098/rsos.201458) describes [four large trees harvested in 2018 at Caxiuanã, Brazil](https://zenodo.org/records/4056899). The harvest postdates the 2014 training collection. See [the transformed observations](../frontend/tests/validation/burt.csv), adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Diameter in metres was converted to cm and density from kg/m³ to g/cm³. For the primary test we used literature wood density, avoiding any density estimate weighted by harvested mass. Heights were measured after felling. Direct reference dry mass incorporates sampling and conversion uncertainty.
+
+| Tree | Reference kg | Bull kg | Error kg |
+| --- | ---: | ---: | ---: |
+| T1 | 3960.1 | 3756.1 | −204.0 |
+| T2 | 18584.2 | 24948.0 | +6363.8 |
+| T3 | 8392.6 | 7992.1 | −400.5 |
+| T4 | 5521.1 | 4034.0 | −1487.1 |
+
+Mean absolute error was 2,113.87 kg, RMSE 3,275.35 kg and mean signed error +1,068.04 kg. Combined mass was 11.72% high. Substituting measured stem density gave MAE 2,023.34 kg and RMSE 3,153.56 kg. One influential stem dominates these results. Check diameter measurement height, buttresses, species, wood density and tree height. This tiny sample from one stand cannot support regional calibration or generalization to Indian parcels.
+
+### Second map sample
+
+The [12 new Indian windows](../frontend/tests/validation/india.json) are 0.01° squares extending east and north from each listed x, y in WGS84. The windows were selected before extraction and are distinct from the original 22. All 12 met the coverage threshold. No site was dropped. For each window, each 2023–25 estimate used preceding map years. CTrees-derived means under the same attribution and processing as above. Recreate each series using analyze(readShape(...)) with the same construction as tests/hindcast.ts, replacing 0.02 with 0.01.
+
+| Rule | Comparisons | MAE Mg/ha | RMSE Mg/ha | Bias Mg/ha |
+| --- | ---: | ---: | ---: | ---: |
+| Last observed level | 36 | 0.774 | 1.189 | +0.070 |
+| Three-year drift | 36 | 0.958 | 1.408 | −0.032 |
+
+The default is unchanged. These convenience samples are retrospective, geographically clustered and correlated over time. Different sites can be easier to predict. Compare methods within the same cohort. Future-year validation and independent measured parcel inventories remain open.

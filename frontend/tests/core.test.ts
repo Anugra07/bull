@@ -277,3 +277,44 @@ test("invalid measurements, unknowns, duplicate sites and partial baselines fail
   ])
     assert.throws(() => compare(parcels, fields + row));
 });
+import { footprint, portfolio } from "../src/lib/portfolio";
+import { evaluation } from "./validation/evaluate";
+test("Independent harvest check stays reproducible without fitting to the four trees", () => {
+  assert.equal(evaluation.inventoryKg.n, 4);
+  assert.equal(evaluation.inventoryKg.mae.toFixed(2), "2113.87");
+  assert.equal(evaluation.totalPercent.toFixed(2), "11.72");
+  assert.equal(evaluation.mapMgHa.n, 36);
+  assert.equal(evaluation.mapMgHa.mae.toFixed(3), "0.774");
+  assert.equal(evaluation.trendMgHa.mae.toFixed(3), "0.958");
+});
+test("inventory identifies the stem with the largest estimated mass", () => {
+  const m = inventory(columns + "a,25,13,0.57\nb,80,30,0.6");
+  assert.equal(m.largest.id, "b");
+  assert.ok(m.largest.share > 0.9 && m.largest.share < 1);
+});
+test("portfolio and validation recognize rotated, reversed and multipart repeats", () => {
+  const [a, b, c, d] = ring();
+  const reversed = {
+    ...parcels[0],
+    id: "copy",
+    shape: readShape({
+      type: "MultiPolygon",
+      coordinates: [[[c, b, a, d, c]]],
+    }),
+  };
+  assert.equal(footprint(reversed.shape), footprint(polygon));
+  assert.deepEqual(
+    portfolio([demo, reversed, ...parcels], 2020).map((x) => [
+      x.p.id,
+      x.change,
+    ]),
+    [
+      ["copy", 5],
+      ["b", 5],
+    ],
+  );
+  assert.throws(
+    () => compare([...parcels, reversed], fields + "a,2017,1,\ncopy,2019,2,"),
+    /once/,
+  );
+});

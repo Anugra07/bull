@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import Portfolio from "@/components/Portfolio";
 import Compare from "@/components/Compare";
 import Link from "next/link";
 import { Download, Trash2, FolderClosed } from "lucide-react";
@@ -37,6 +38,7 @@ export default function Saved() {
         Import an exported boundary to refresh it on another device.
       </p>
       {error && <p role="alert">{error}</p>}
+      <Portfolio list={list} />
       {list.length === 0 ? (
         <div className="empty">
           <h2>No saved parcels yet</h2>

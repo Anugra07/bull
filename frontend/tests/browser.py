@@ -52,6 +52,7 @@ with sync_playwright() as pw:
             str(root / "public/inventory-template.csv")
         )
         expect(p.get_by_text("2 trees", exact=False)).to_be_visible()
+        expect(p.get_by_text("Check tree example-2")).to_be_visible()
         axe()
         btn(p, "Overview").click()
         btn(p, "Save parcel").click()

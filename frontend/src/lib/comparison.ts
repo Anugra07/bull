@@ -1,3 +1,4 @@
+import { footprint } from "./portfolio";
 import Papa from "papaparse";
 import type { Project } from "./projects";
 import { years } from "./parcel";
@@ -51,7 +52,7 @@ export function compare(parcels: Project[], csv: string) {
           row +
             "Use a saved parcel ID from this browser. The example is excluded.",
         );
-      const key = JSON.stringify(p.shape);
+      const key = footprint(p.shape);
       if (used.has(key)) throw Error(row + "Include each boundary only once.");
       used.add(key);
       if (!/^\d{4}$/.test(year) || !years.includes(+year))

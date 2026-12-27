@@ -137,16 +137,27 @@ function Field({ r }: { r: Report }) {
       {error && <p role="alert">{error}</p>}
       {file && (
         <div className="note">
-          {file.count} trees · {num(file.biomass, 3)} Mg dry biomass
-          {+size >= 0.001 && +size <= r.ha ? (
+          <div style={{ overflowWrap: "anywhere", minWidth: 0 }}>
+            {file.count} {file.count === 1 ? "tree" : "trees"} ·{" "}
+            {num(file.biomass, 3)} Mg dry biomass
+            {+size >= 0.001 && +size <= r.ha ? (
+              <p>
+                <b>{num(file.biomass / +size)} Mg/ha</b> on this plot vs{" "}
+                {num(r.series[9])} Mg/ha across the parcel. Differences in date
+                and sampling area matter. No automatic extrapolation.
+              </p>
+            ) : (
+              <p>
+                Enter a plot size from 0.001 to {num(r.ha, 3)} ha to compare.
+              </p>
+            )}
             <p>
-              <b>{num(file.biomass / +size)} Mg/ha</b> on this plot vs{" "}
-              {num(r.series[9])} Mg/ha across the parcel. Differences in date
-              and sampling area matter. No automatic extrapolation.
+              <b>Check tree {file.largest.id}</b> ·{" "}
+              {num(file.largest.share * 100)}% of estimated mass. Recheck its
+              diameter, height and wood density first. A single large stem can
+              dominate the estimate.
             </p>
-          ) : (
-            <p>Enter a plot size from 0.001 to {num(r.ha, 3)} ha to compare.</p>
-          )}
+          </div>
         </div>
       )}
       <details>

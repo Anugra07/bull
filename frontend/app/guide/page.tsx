@@ -75,6 +75,12 @@ export default function Guide() {
         retrospective reconstructions, so this comparison can be optimistic. It
         does not validate a future project impact.
       </p>
+      <p>
+        On a second set of 12 Indian windows and 36 retrospective checks,
+        persistence averaged 0.77 Mg/ha absolute error versus 0.96 for drift.
+        The target was another map year. Independent inventory comparisons are
+        still needed.
+      </p>
       <h2>Field measurements</h2>
       <p>
         Upload one tropical tree per CSV row. Supply a unique ID, diameter at
@@ -96,6 +102,16 @@ export default function Guide() {
         absolute error per tree, versus 454 kg for diameter alone. Root mean
         squared error was 1,237 kg. Large errors remain possible. This test does
         not measure parcel accuracy or establish local suitability.
+      </p>
+      <p>
+        On{" "}
+        <a href="https://doi.org/10.1098/rsos.201458">
+          four large trees harvested in Brazil in 2018
+        </a>
+        , the model using published wood densities overestimated the combined
+        dry mass by 11.7%. Mean absolute error was 2,114 kg per tree. Most of
+        the excess came from one tree. This small external check is a reason to
+        verify influential measurements. It cannot calibrate a local project.
       </p>
       <p>
         For soil, use a measured layer. Carbon in tC/ha equals 0.1 × organic

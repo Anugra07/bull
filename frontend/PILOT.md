@@ -1,4 +1,4 @@
-# Bull 2.1 · Customer-hosted evaluation
+# Bull 2.2 · Customer-hosted evaluation
 
 This package runs on a customer-controlled machine with Node.js 24 LTS and npm. No database, billing setup or API keys are needed. Use a separate browser profile for evaluation. Use only approved, non-sensitive test parcels.
 
@@ -52,3 +52,7 @@ Servers read public GeoTIFF ranges from ctrees-agb-100m-global.s3.us-west-2.amaz
 Use a reserved set of representative local parcels with dated, co-located permanent plots. Agree on coverage and error criteria with the inventory lead before testing. Match dry aboveground biomass, units, sampling design and year. Record exclusions, signed bias, MAE, RMSE and residuals by forest type and size. Compare with the customer's incumbent method and the no-change baseline. Account for reference uncertainty and hold out entire projects. Do not tune against the acceptance set. Review outliers in the field. This is a screening tool. It does not quantify tradable credits.
 
 See /guide for methodology and attribution. CTrees-derived statistics from Yang et al. (2026), DOI 10.82924/7VMB-ZV66, CC BY 4.0. Harangi imagery contains modified Copernicus Sentinel data (2025). Tree coefficients fitted from Chave et al. (2014), DOI 10.1111/gcb.12629. Confirm data and software licensing with the project owner before any redistribution.
+
+## Review changes across saved parcels
+
+Use My parcels to rank changes since a selected year. Bull displays the latest saved analysis for each matching boundary and excludes the built-in example. Exact coordinate matches ignore ring starting point, order, direction and elevation. Review approximate or overlapping sites manually. A high rank alone cannot demonstrate a loss. The field inventory now identifies the most influential tree. Check its measurements first. See the [external harvest test](https://github.com/Anugra07/bull/blob/main/validation/README.md) for context.

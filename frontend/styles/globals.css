@@ -983,3 +983,86 @@ details {
     padding: 0;
   }
 }
+.portfolio {
+  background: #153e31;
+  color: white;
+  border-radius: 22px;
+  padding: clamp(18px, 4vw, 34px);
+  margin: 28px 0;
+  font-variant-numeric: tabular-nums;
+}
+.portfolio small {
+  color: #d8fa80;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  font-size: 12px;
+}
+.portfolio h2 {
+  margin: 8px 0;
+  font-size: clamp(23px, 4vw, 32px);
+  line-height: 1.2;
+  color: white;
+}
+.portfolio select {
+  font: inherit;
+  background: white;
+  color: #153e31;
+  padding: 6px;
+  border-radius: 8px;
+  border: none;
+}
+.portfolio ol {
+  list-style: none;
+  padding: 0;
+}
+.portfolio li {
+  padding: 13px 0;
+  border-top: 1px solid #486859;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 10px;
+}
+.portfolio li a {
+  color: white;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.portfolio p,
+.portfolio li span {
+  color: #deede6;
+  font-size: 14px;
+  grid-column: 1/-1;
+}
+.portfolio p:last-child {
+  margin-bottom: 0;
+}
+.movement {
+  position: relative;
+  width: 100%;
+  background: #385b4e;
+  grid-column: 1/-1;
+  height: 8px;
+  border-radius: 4px;
+}
+.movement::before {
+  content: "";
+  width: 1px;
+  height: 14px;
+  background: white;
+  position: absolute;
+  left: 50%;
+  top: -3px;
+}
+.movement div {
+  position: absolute;
+  height: 100%;
+  border-radius: 4px;
+}
+@media print {
+  .portfolio {
+    print-color-adjust: exact;
+  }
+  .portfolio li {
+    break-inside: avoid;
+  }
+}

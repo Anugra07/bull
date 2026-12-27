@@ -24,6 +24,10 @@ with sync_playwright() as pw:
         page.get_by_role("heading",name="QA parcel").wait_for()
         page.get_by_role("button",name="Save parcel").click()
         page.get_by_role("link",name="My parcels").click()
+        portfolio=page.locator(".portfolio")
+        expect(portfolio).to_contain_text("QA parcel")
+        portfolio.get_by_role("combobox").select_option("2016")
+        expect(portfolio).to_contain_text("-1.79")
         with page.expect_download() as event:
             page.get_by_text("Download parcel template").click()
         header,parcel=list(csv.reader(event.value.path().read_text().splitlines()))
@@ -46,7 +50,7 @@ with sync_playwright() as pw:
         assert not flags and not posted
         page.get_by_role("button",name="Clear results").click()
         expect(page.locator(".compare table")).to_have_count(0)
-        page.get_by_role("link",name="QA parcel").click()
+        portfolio.get_by_role("link",name="QA parcel").click()
         expect(page.get_by_role("heading",name="QA parcel")).to_be_visible()
         page.reload(wait_until="networkidle")
         expect(page.get_by_role("heading",name="QA parcel")).to_be_visible()

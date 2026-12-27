@@ -39,10 +39,16 @@ export function inventory(csv: string) {
           (index + 2) +
           " is outside training ranges. Check diameter, height and density units.",
       );
-    return model.scale * (rho * d * d * h) ** model.power;
+    return {
+      id: id.trim(),
+      kg: model.scale * (rho * d * d * h) ** model.power,
+    };
   });
+  const largest = trees.reduce((a, b) => (a.kg >= b.kg ? a : b));
+  const total = trees.reduce((a, b) => a + b.kg, 0);
   return {
+    largest: { id: largest.id, share: largest.kg / total, kg: largest.kg },
     count: trees.length,
-    biomass: trees.reduce((a, b) => a + b, 0) / 1000,
+    biomass: total / 1000,
   };
 }
