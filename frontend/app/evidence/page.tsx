@@ -1,5 +1,8 @@
 import Link from "next/link";
-import field from "../../tests/validation/kashmir.json";
+import field from "../../tests/validation/recheck.json";
+const main = field.main.models;
+const improvement =
+  100 * (1 - main["Local CTrees"].mae / main["Raw CTrees"].mae);
 import { evaluate } from "@/lib/regional";
 import train from "../../tests/hindcast.json";
 import test from "../../tests/validation/india.json";
@@ -13,36 +16,35 @@ const sensorRows = [
 export default function Evidence() {
   return (
     <article className="evidence">
-      <small className="tag">Bull 2.3 · 27 December 2026</small>
+      <small className="tag">Bull 2.4 · 27 December 2026</small>
       <h1>How well does Bull predict?</h1>
       <p>
         We checked mapped biomass against field plots and tested forecasts
         against later maps. The two tests answer different questions. We still
         need representative inventories covering whole parcels.
       </p>
-      <h2>How closely did the map match field plots?</h2>
+      <h2>Does local calibration help in Kashmir?</h2>
       <div className="batchStatus">
-        <small>Kashmir Himalaya · 2021 · {field.valid} field plots</small>
-        <div className="amount">{num(field.raw.mae, 2)} Mg/ha</div>
-        Mean absolute difference between the CTrees pixel and the field
-        estimate. The map averaged {num(-field.raw.bias, 2)} Mg/ha lower.
-        Require a field check before using these stocks.
+        <small>Kashmir Himalaya · 2021 · {field.main.n} plots · 10 zones</small>
+        <div className="amount">{num(improvement, 1)}% lower MAE</div>
+        Local calibration reduced mean absolute error from{" "}
+        {num(main["Raw CTrees"].mae, 2)} to {num(main["Local CTrees"].mae, 2)}{" "}
+        Mg/ha. The remaining error is large. The local fit beat both
+        alternatives in just four zones.
       </div>
       <p>
-        Each 20 × 20 m plot samples only part of a nominal 100 m pixel. The
-        field team estimated biomass from measured trees. The gap can reflect
-        differences in area, forest density, allometry and map error. Applying
-        that gap as a correction to other sites would be unjustified.
+        The original 275 records gave 513.39 Mg/ha of error against the raw map.
+        Four survey IDs occurred at two locations each. We set aside all eight
+        rows, three without a unique workbook match and 16 where the two
+        locations differed by more than 50 m.
       </p>
-      <h3>Can local data help?</h3>
       <p>
-        Two plots lacked a usable vegetation index. We compared methods on the
-        remaining {field.matched} plots, holding out one of ten geographic
-        groups at a time. The local models use the study’s optical NDVI, CTrees,
-        or both. The training mean predicts one constant from the other groups.
+        Each field estimate uses tree measurements from 20 × 20 m of a nominal
+        100 m map pixel. This difference in area limits what the results say
+        about whole parcels. Use field verification before acting.
       </p>
       <table>
-        <caption>Matched plot errors in Mg/ha</caption>
+        <caption>Location-checked plots · errors in Mg/ha</caption>
         <thead>
           <tr>
             <th>Method</th>
@@ -52,26 +54,49 @@ export default function Evidence() {
           </tr>
         </thead>
         <tbody>
-          {Object.entries(field.models).map(([name, m]) => (
+          {Object.entries(main).map(([name, m]) => (
             <tr key={name}>
               <th scope="row">{name}</th>
-              <td>{num(m.mae, 1)}</td>
-              <td>{num(m.rmse, 1)}</td>
-              <td>{num(m.bias, 1)}</td>
+              <td>{num(m.mae, 2)}</td>
+              <td>{num(m.rmse, 2)}</td>
+              <td>{num(m.bias, 2)}</td>
             </tr>
           ))}
         </tbody>
       </table>
       <p>
-        The NDVI model had the lowest MAE. Its 95% bootstrap range was{" "}
-        {num(field.models.NDVI.low, 1)}–{num(field.models.NDVI.high, 1)} Mg/ha
-        across 10,000 resamples of whole groups. This range describes variation
-        in average error. It cannot predict the error on your parcel.
+        For each zone, we fitted a straight line on the other nine zones.
+        Predicting the mean of those training plots came close. The fitted
+        model’s advantage over the mean ranged from −7.22 to +21.79 Mg/ha in a
+        paired 95% bootstrap interval. The interval includes zero. Bull keeps
+        the original map and flags parcels overlapping the study area for
+        review.
+      </p>
+      <Link className="btn dark" href="/calibrate">
+        Re-run the calibration →
+      </Link>
+      <h3>Independent Sentinel-2 check</h3>
+      <p>
+        On {field.optical.n} matched plots, we repeated the analysis with three
+        September 2021 scenes. The study’s preprocessed vegetation index gave
+        MAE {num(field.optical.models["Study NDVI"].mae, 2)} Mg/ha. The
+        independently extracted index gave{" "}
+        {num(field.optical.models["Sentinel-2"].mae, 2)}. Combining it with
+        CTrees gave {num(field.optical.models["CTrees + Sentinel-2"].mae, 2)}{" "}
+        versus {num(field.optical.models["Local CTrees"].mae, 2)} for calibrated
+        CTrees alone.
       </p>
       <p>
-        Optical preprocessing may have used information from the full study.
-        CTrees training overlap is unknown. These exploratory fits remain
-        outside live estimates.
+        Dates, masks, scale and preprocessing differ. We cannot assume the
+        published index’s performance transfers to live imagery. The study’s
+        preprocessing may include information across zones. Upstream training
+        overlap is unknown.
+      </p>
+      <p>
+        Contains modified Copernicus Sentinel data (2021). The retrospective
+        comparisons are exploratory. The interval uses 10,000 resamples of whole
+        zones with fixed predictions. It describes variation in mean errors
+        across this sample.
       </p>
       <small>
         Derived from{" "}

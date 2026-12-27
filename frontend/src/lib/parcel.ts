@@ -236,3 +236,10 @@ export function outlook(s: number[]) {
     trend = loss(drift);
   return { flat, trend, value: last, method: "Last observed level" };
 }
+// Rounded bounding rectangle of the location-checked 2021 plots, not a political boundary.
+export function fieldCaution(shape: Shape) {
+  const [w, s, e, n] = bounds(shape);
+  return e >= 73.92 && w <= 75.46 && n >= 33.48 && s <= 34.62
+    ? "Kashmir study area · Large differences between 2021 plots and map pixels. Check a local inventory before using these estimates."
+    : "";
+}

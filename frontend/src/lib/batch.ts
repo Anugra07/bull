@@ -1,5 +1,11 @@
 import Papa from "papaparse";
-import { readShape, years, type Shape, type Report } from "./parcel";
+import {
+  fieldCaution,
+  readShape,
+  years,
+  type Shape,
+  type Report,
+} from "./parcel";
 import { footprint } from "./portfolio";
 export type Entry = {
   row: number;
@@ -56,8 +62,9 @@ export function exportBatch(rows: Entry[]) {
         "change_2024_2025_mg_ha",
         "accessed",
         "source",
+        "field_caution",
       ],
-      ...rows.map(({ row, name, error, report: r }) => [
+      ...rows.map(({ row, name, shape, error, report: r }) => [
         row,
         name,
         error ?? (r ? "ok" : "pending"),
@@ -71,6 +78,7 @@ export function exportBatch(rows: Entry[]) {
         r
           ? "Bull area-weighted CTrees · Yang et al. 2026 · doi.org/10.82924/7VMB-ZV66 · CC BY 4.0"
           : "",
+        shape ? fieldCaution(shape) : "",
       ]),
     ],
     { escapeFormulae: /^[\s]*[=+@\-\t\r]/ },

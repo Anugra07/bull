@@ -1,6 +1,6 @@
 """Rebuild 2021 field pairs. Requires pyshp and pyproj. Run in a scratch directory."""
 from pathlib import Path
-import urllib.request
+import subprocess
 import json
 import shapefile
 from pyproj import Transformer
@@ -9,7 +9,11 @@ base = 'https://zenodo.org/api/records/14329733/files/'
 for ext in ('shp', 'dbf', 'shx', 'prj'):
     file = Path('Field_derived_AGB.' + ext)
     if not file.exists():
-        file.write_bytes(urllib.request.urlopen(base + file.name + '/content', timeout=60).read())
+        tmp = file.with_suffix(file.suffix + '.part')
+        subprocess.run(['curl', '-fsSL', '--retry', '2', '--max-time', '60',
+                        '--max-filesize', '200000', '-o', str(tmp),
+                        base + file.name + '/content'], check=True)
+        tmp.replace(file)
 
 transform = Transformer.from_crs(32643, 4326, always_xy=True)
 rows = []

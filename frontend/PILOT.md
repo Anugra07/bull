@@ -1,4 +1,4 @@
-# Bull 2.3 · Customer-hosted evaluation
+# Bull 2.4 · Customer-hosted evaluation
 
 This package runs on a customer-controlled machine with Node.js 24 LTS and npm. No database, billing setup or API keys are needed. Use a separate browser profile for evaluation. Use only approved, non-sensitive test parcels.
 
@@ -81,3 +81,13 @@ The optional watch process waits 24 hours after each pass. Keep it running under
 Use **Compare historical imagery** in Overview for two Sentinel-2 NDVI images within the same calendar quarter. Compare the actual dates and masks. Each mean uses its own clear pixels. **Brand a sustainability report** sets the organization, preparer and colour for a printable internal brief. Use A4 with browser headers disabled.
 
 Open /evidence for field limitations. The seven-column template in My parcels accepts three additional matched estimates from the evaluator. Enter dry biomass in Mg/ha using the same footprint, year and sampling design. Independent estimates must be available for every row. Keep a record of exclusions. The measured Kashmir plot comparison revealed large map discrepancies. Validate the workflow locally before relying on any stock figure.
+
+## Local calibration
+
+Open /calibrate and run the Kashmir example. Expect 248 field pairs, 274.77 Mg/ha calibrated MAE, four winning zones and a withheld correction. The example is a plot-to-pixel stress test. The CSV is derived from [Rashid and Kashani](https://zenodo.org/records/14329733) and [Yang et al.](https://registry.opendata.aws/ctrees-agb-100m-global/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Bull matched locations, converted kg/ha to Mg/ha, excluded ambiguous records and removed direct plot identifiers.
+
+Use a separate local CSV for a single landscape and year. Group related sites geographically before looking at outcomes. Pair each site with representative field biomass for the exact map footprint. Reserve additional independent blocks for external checks. Never include a zero in place of a missing estimate. Use blank field values for unsurveyed rows only.
+
+The tab displays leave-one-zone-out scores. It never overwrites the stored map or forecasts. The following operating thresholds are exploratory product choices. Require at least 20 measured sites in five or more zones with at least two per zone. The fitted slope must be positive. Out-of-fold MAE must beat both raw map and training mean by over 5%, RMSE must fall versus both, and at least two thirds of zones must beat both on MAE. New estimates use the full fit only after these checks, for winning zones with positive in-range map values and predictions within the observed field range. Confirm any apparent benefit on the reserved external blocks.
+
+Map screens and exports flag bounding boxes touching the 2021 plot envelope rounded out to 73.92–75.46 E and 33.48–34.62 N. The caution can extend beyond surveyed forests. No global offset has been applied.

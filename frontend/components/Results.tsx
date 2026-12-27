@@ -11,7 +11,7 @@ import {
   Leaf,
   Printer,
 } from "lucide-react";
-import { factor, Report, years, outlook } from "@/lib/parcel";
+import { fieldCaution, factor, Report, years, outlook } from "@/lib/parcel";
 import { num } from "@/lib/projects";
 import { inventory } from "@/lib/inventory";
 import { Greenness, Scenario } from "./Checks";
@@ -212,6 +212,7 @@ export default function Results({
   const [tab, set] = useState(0);
   const last = r.series[9],
     forecast = outlook(r.series);
+  const caution = fieldCaution(shape);
   const delta = r.series[0] ? (last / r.series[0] - 1) * 100 : null;
   return (
     <>
@@ -222,6 +223,14 @@ export default function Results({
           </button>
         ))}
       </div>
+      {caution && (
+        <div className="note caution">
+          <Info />
+          <div>
+            {caution} <Link href="/evidence">Review the evidence</Link>
+          </div>
+        </div>
+      )}
       <div className={tab === 0 ? "" : "onlyPrint"}>
         <div className="stock">
           <div className="between">

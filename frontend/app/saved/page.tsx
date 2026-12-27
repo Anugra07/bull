@@ -41,6 +41,9 @@ export default function Saved() {
       <Link className="btn dark" href="/batch">
         Screen a collection →
       </Link>
+      <p>
+        <Link href="/calibrate">Test local calibration →</Link>
+      </p>
       <Portfolio list={list} />
       {list.length === 0 ? (
         <div className="empty">

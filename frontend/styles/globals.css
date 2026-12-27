@@ -1268,3 +1268,64 @@ details {
     margin: 4px 0;
   }
 }
+.tuneActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin: 24px 0;
+}
+.tune .outcome,
+.tune td,
+.tune th {
+  overflow-wrap: anywhere;
+}
+.tune .amount,
+.evidence .amount {
+  font-size: clamp(26px, 6vw, 44px);
+}
+.tune table {
+  font-size: clamp(12px, 3vw, 16px);
+}
+.tune .batchStatus {
+  font-size: 16px;
+}
+@media print {
+  .tuneActions,
+  .tune > details {
+    display: none;
+  }
+}
+.panel .caution {
+  background: #fff0d8;
+  color: #603719;
+  border: 1px solid #d4a459;
+  margin-top: 12px;
+}
+@media print {
+  .panel .caution {
+    margin: 3px 0;
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+}
+.tune .outcome h2,
+.tune .outcome h3 {
+  margin: 28px 0 12px;
+}
+.tune .errorScale {
+  display: block;
+  background: #e2e9de;
+  border-radius: 3px;
+  height: 5px;
+  overflow: hidden;
+  margin: 4px 0;
+}
+.tune .errorScale i {
+  display: block;
+  background: #35795c;
+  height: 100%;
+}
+.tune .errorScale i[data-map] {
+  background: #99613a;
+}

@@ -1,5 +1,5 @@
 import type { Report, Shape } from "./parcel";
-import { readShape } from "./parcel";
+import { readShape, fieldCaution } from "./parcel";
 import { example } from "./example";
 import sample from "./sample.json";
 export type Project = {
@@ -55,6 +55,7 @@ export function download(p: Project) {
     geometry: p.shape,
     properties: {
       name: p.name,
+      fieldCaution: fieldCaution(p.shape) || undefined,
       source:
         "CTrees.org, Yang et al. (2026) doi:10.82924/7VMB-ZV66 CC BY 4.0. Area-weighted means derived by Bull. Screening only.",
       units:

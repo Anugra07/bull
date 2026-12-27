@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect } from "react";
 import { parseBatch, summary, exportBatch, type Entry } from "@/lib/batch";
 import { num } from "@/lib/projects";
+import { fieldCaution } from "@/lib/parcel";
 import Link from "next/link";
 import { Layers, Download } from "lucide-react";
 
@@ -168,6 +169,9 @@ export default function Batch() {
                     ? num(r.report.series[9], 2) + " Mg/ha"
                     : r.error || "Pending"}
                 </span>
+                {r.shape && fieldCaution(r.shape) && (
+                  <small>{fieldCaution(r.shape)}</small>
+                )}
               </li>
             ))}
           </ol>

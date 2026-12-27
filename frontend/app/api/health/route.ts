@@ -2,7 +2,7 @@ export function GET() {
   return Response.json(
     {
       service: "bull",
-      version: "2.3.0",
+      version: "2.4.0",
       status: "ok",
       latestBiomassYear: 2025,
     },

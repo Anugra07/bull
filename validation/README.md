@@ -107,3 +107,42 @@ diff -u "$REPO/frontend/tests/validation/kashmir.json" scores.json
 ### Regional forecasts
 
 Two exploratory annual drift models add the regional mean of 2016–22 annual changes to the preceding year, floored at zero. Use the original windows within 68–98° E and 8–34° N, split at 16° N. Five southern and seven other training sites give +0.0935 and +0.1207 Mg/ha/year. On four southern and eight other test sites, 2023–25 MAE was respectively 1.148 and 0.603 versus 1.132 and 0.594 for persistence. Outcomes from previous evaluations had been seen. The holdouts are geographic and retrospective. The unchanged reference wins in both bands. Reproduce with npm test in frontend. The public evidence page also compares published PALSAR-2 and Sentinel-2 results from [He et al., tables 8 and 9](https://escholarship.org/uc/item/7cj2616p). Those independent authors’ results do not measure Bull performance.
+
+## 2.4 · Kashmir retest, 27 December 2026
+
+This analysis supersedes the 2.3 interpretation. The original 275 observations reproduce exactly from a new CTrees read, including 513.39 Mg/ha MAE. Four field IDs (BND005, BUD018, BUD022 and BUD029) each occur at two distinct GIS positions with identical inventory values. Counting pixels alone missed this issue. We excluded all eight rows, another three without a unique usable coordinate match in the survey workbooks and 16 exceeding 50 metres of separation in UTM 43N. The 50 m tolerance is a heuristic of half the nominal map resolution. Matching workbook locations does not verify survey quality.
+
+The [248 derived pairs](../frontend/public/kashmir-2021.csv) contain pseudonymous row references and geographic groups. They use the [authors’ 2021 survey](https://zenodo.org/records/14329733) and [CTrees](https://registry.opendata.aws/ctrees-agb-100m-global/) with the same conversion and CC BY 4.0 attribution as above. The plot records describe 0.04 hectares each. Each retained record uses the CTrees native grid cell containing the GIS point. The map’s spatial support is larger than the plots, and the app normally aggregates over at least 10 hectares. A retrospective pixel comparison cannot measure prospective parcel accuracy. See the [CEOS biomass validation protocol](https://pure.aber.ac.uk/ws/portalfiles/portal/71118996/CEOS_WGCV_LPV_Biomass_Protocol_2021_V1.0.pdf).
+
+Train a straight line with intercept from map biomass to field biomass on nine groups, floor estimates at zero, then test on every plot in the remaining group. Repeat for all ten district prefixes. Use the mean of each training fold as a second baseline. Each test observation receives equal weight.
+
+| Method | MAE | RMSE | Bias | 95% range for MAE |
+|---|---:|---:|---:|---:|
+| Raw CTrees | 507.77 | 600.75 | −504.42 | 413.44–571.67 |
+| Training mean | 284.30 | 342.95 | −4.51 | 251.05–337.38 |
+| Local CTrees | 274.77 | 333.61 | −4.35 | 238.25–331.64 |
+
+All values are Mg/ha. The 45.9% relative MAE reduction against raw CTrees compares identical rows. The improvement versus the training mean was 3.4%. The paired 95% intervals for improvement were +96.42 to +318.82 versus raw and −7.22 to +21.79 versus the training mean. Positive values favour calibration. Bootstrap 10,000 samples of ten entire groups with replacement, keeping predictions fixed. These intervals omit uncertainty from refitting, reference allometry and preprocessing. Only four groups beat both baselines. Keeping all 267 unique-ID rows regardless of location match gave 517.95 raw versus 270.22 calibrated MAE. Other exploratory fits included terrain, trees and stem measurements. No untouched prospective test was available. Do not apply the Kashmir fit to new sites.
+
+### Independent optical sensitivity check
+
+The authors describe shadow correction with a fitted model in their [methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC11774804/). We cannot verify independence of that preprocessing from the full study. We extracted a separate optical index from three [Earth Search](https://earth-search.aws.element84.com/v1) offset-applied scenes. Contains modified Copernicus Sentinel data (2021), scenes S2A_43SDT_20210902_1_L2A, S2A_43SET_20210919_1_L2A and S2B_43SDU_20210917_1_L2A. Choose a single September scene per tile with relatively low cloud and under 10% missing coverage. Read red, near infrared and scene class overviews at approximately 80 m. Retain positive bands and classes 4 or 5. Match the containing overview pixel. These overviews can mix land and cloud. This check differs from the live 20 m display.
+
+233 plots had both indices. MAE on these exact rows was 503.90 for unadjusted CTrees, 283.67 for the training mean, 274.26 for calibrated CTrees, 154.88 for study NDVI, 270.94 for separately extracted NDVI and 268.72 for the joint map and separate NDVI model. No evidence establishes a specific cause for the discrepancy. The optical fits stay offline.
+
+### Reproduce
+
+Use a scratch directory with the REPO variable pointing to the repository. Install frontend dependencies and Python packages numpy, pyshp, pyproj, openpyxl and rasterio. The following uses curl and bsdtar with RAR support. Download into an empty directory. The truncated scene files contain only the prefix required for overviews.
+
+```sh
+python3 "$REPO/validation/kashmir.py"
+"$REPO/frontend/node_modules/.bin/tsx" "$REPO/frontend/tests/validation/extract.ts"
+curl -fsSL https://zenodo.org/api/records/14329733/files/raw_data.rar/content -o raw_data.rar
+mkdir sheets
+bsdtar -xf raw_data.rar -C sheets '*.xlsx'
+python3 "$REPO/validation/recheck.py"
+diff -u "$REPO/frontend/tests/validation/recheck.json" recheck.json
+diff -u "$REPO/frontend/public/kashmir-2021.csv" kashmir.csv
+```
+
+Run npm test in frontend for independent TypeScript checks including leakage, out-of-range prediction, unseen zones, duplicate labels and agreement with NumPy. The [interactive check](https://bull-zeta.vercel.app/calibrate) reads the same 248 pairs and exports held-out errors for inspection.
