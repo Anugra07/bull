@@ -22,7 +22,7 @@ The 37.2% lower MAE is for the inventory model against a simple baseline. It can
 
 [CTrees 100 m global AGB](https://registry.opendata.aws/ctrees-agb-100m-global/) from Yang et al. (2026), [DOI](https://doi.org/10.82924/7VMB-ZV66), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Bull extracts native cells, clips polygons, averages over a common valid footprint and applies the [IPCC forest carbon fraction](https://www.ipcc-nggip.iges.or.jp/public/2006gl/pdf/4_Volume4/V4_04_Ch4_Forest_Land.pdf) of 0.47 for screening. Density and uncertainty are divided by ten per the [provider example](https://github.com/ctrees-products/open-data-examples). The pixel uncertainty statistic is not a parcel confidence interval.
 
-The benchmark fixes 24 geographic windows of 0.02 degrees per side. Two failed coverage at (100.6 E, 4.8 N) and (145.48 E, 16.28 S). For each remaining site, predict each year 2023, 2024 and 2025 using earlier published layer values only. Across 66 comparisons, average absolute error was 1.368 Mg/ha for persistence, 1.524 for three-year drift and 1.408 for per-site model selection using prior rolling errors. The release uses persistence. This is a model selection sample, not a final prospective test. Map reconstructions may use later data. Site selection is not representative. No measured plot validation of the satellite product has been performed.
+The benchmark fixes 24 geographic windows of 0.02 degrees per side. Two failed coverage at (100.6 E, 4.8 N) and (145.48 E, 16.28 S). For each remaining site, predict each year 2023, 2024 and 2025 using earlier published layer values only. Across 66 comparisons, average absolute error was 1.368 Mg/ha for persistence, 1.524 for three-year drift and 1.408 for per-site model selection using prior rolling errors. The release uses persistence. This is a model selection sample, not a final prospective test. Map reconstructions may use later data. Site selection is not representative. The 2.0 test did not include field plots. See the 2.3 comparison below.
 
 Vegetation uses [Sentinel-2 L2A](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/S2L2A.html) via [Earth Search](https://element84.com/geospatial/introducing-earth-search-v1-new-datasets-now-available/). The sample scene S2C_43PEP_20251211_0_L2A gave NDVI 0.811805 over 20,076 of 20,124 centers. Single-scene NDVI is sensitive to season, shadows and soil. No direct conversion to biomass is made.
 
@@ -76,3 +76,34 @@ The [12 new Indian windows](../frontend/tests/validation/india.json) are 0.01° 
 | Three-year drift | 36 | 0.958 | 1.408 | −0.032 |
 
 The default is unchanged. These convenience samples are retrospective, geographically clustered and correlated over time. Different sites can be easier to predict. Compare methods within the same cohort. Future-year validation and independent measured parcel inventories remain open.
+
+## 2.3 · Independent plot comparison and regional experiments
+
+On 27 December 2026 we matched 275 field-derived 2021 observations in the Kashmir Himalaya to 275 distinct CTrees pixels. [Rashid and Kashani, 2024](https://zenodo.org/records/14329733) and [methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC11774804/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The authors estimate mass from field measurements and allometry. Survey plots are 20 × 20 m. Convert bio_ha_new from kg/ha to Mg/ha using the authors’ Scaling_AGB.pdf. As a cross-check KUP001 totals 51,981.19 kg over 400 m² in kupwara.xlsx. Multiplying by 25 yields 1,299,529.75 kg/ha, matching the attribute. Transform EPSG:32643 to WGS84 and take the containing 2021 map cell, using the same CTrees scaling and attribution as above.
+
+Across all 275 plots mean absolute error was **513.39 Mg/ha** and bias was **−510.37**. This is a point-to-pixel stress test outside the app’s 10 ha minimum. Large differences can reflect spatial mismatch, site selection, sampling, model error and allometry. Never subtract this bias from other parcels. The observations came from an external study. Independence from every upstream training or optical preprocessing step could not be verified.
+
+Two KUL plots had missing NDVI. For the remaining 273, fit least squares with intercept, hold out one entire SID prefix per fold (10 folds) and floor fitted predictions at zero. Raw CTrees requires no training. Weight each plot equally. Compare the same observations across methods. Results in Mg/ha follow.
+
+| Method | MAE | RMSE | Bias | Bootstrap range for MAE |
+|---|---:|---:|---:|---:|
+| Raw CTrees | 514.83 | 605.15 | −511.79 | 418.26–578.25 |
+| Other groups’ mean | 276.66 | 338.90 | −4.40 | 243.55–329.83 |
+| Study NDVI | 148.47 | 217.34 | −4.05 | 118.24–202.45 |
+| Calibrated CTrees | 268.71 | 330.55 | −4.30 | 232.50–327.71 |
+| CTrees + NDVI | 150.99 | 214.46 | −4.40 | 122.85–202.88 |
+
+Resample ten whole groups with replacement 10,000 times from fixed out-of-fold errors. The 2.5th and 97.5th percentiles indicate sampling sensitivity. With only ten groups this omits model refitting uncertainty and uncertainty in survey labels. NDVI comes from the study’s optical processing. It may contain full-sample calibration information. Never use the fitted coefficients on Bull’s single scenes. No operational prediction model was promoted.
+
+Reproduce in a new empty directory, with REPO set to the absolute repository path, Node 24, frontend dependencies installed and numpy, pyproj and pyshp available in Python. The scripts fetch public field files and one bounded CTrees window.
+
+```sh
+python3 "$REPO/validation/kashmir.py"
+"$REPO/frontend/node_modules/.bin/tsx" "$REPO/frontend/tests/validation/extract.ts"
+python3 "$REPO/validation/score.py" > scores.json
+diff -u "$REPO/frontend/tests/validation/kashmir.json" scores.json
+```
+
+### Regional forecasts
+
+Two exploratory annual drift models add the regional mean of 2016–22 annual changes to the preceding year, floored at zero. Use the original windows within 68–98° E and 8–34° N, split at 16° N. Five southern and seven other training sites give +0.0935 and +0.1207 Mg/ha/year. On four southern and eight other test sites, 2023–25 MAE was respectively 1.148 and 0.603 versus 1.132 and 0.594 for persistence. Outcomes from previous evaluations had been seen. The holdouts are geographic and retrospective. The unchanged reference wins in both bands. Reproduce with npm test in frontend. The public evidence page also compares published PALSAR-2 and Sentinel-2 results from [He et al., tables 8 and 9](https://escholarship.org/uc/item/7cj2616p). Those independent authors’ results do not measure Bull performance.

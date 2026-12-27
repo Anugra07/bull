@@ -6,6 +6,10 @@ Bull helps field teams choose where to check a map against an inventory. Draw a 
 
 The illustrative Harangi Ridge parcel is 805.73 hectares. It implies no ownership or partnership. The example contains modified Copernicus Sentinel data (2025), OpenStreetMap attribution and derived CTrees estimates.
 
+## Version 2.3
+
+[Screen a collection](https://bull-zeta.vercel.app/batch) of up to 500 parcels, compare same-quarter Sentinel-2 vegetation images and print a branded screen. The customer package also supports grouped raster reads and local change alerts. [Field results](https://bull-zeta.vercel.app/evidence) show substantial discrepancies in 275 Himalayan plot comparisons. Use local inventories to check before making decisions.
+
 ## Run an evaluation
 
 Use Node.js 24 and npm. Run `./start.sh` for a checked build on http://127.0.0.1:3000. For development, run `cd frontend && npm ci && npm run dev`. The Next.js application includes its own analysis API. No Supabase, Earth Engine or cloud account is required.

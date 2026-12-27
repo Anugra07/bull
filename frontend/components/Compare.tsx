@@ -35,7 +35,7 @@ export default function Compare({ parcels }: { parcels: Project[] }) {
             </details>
             <p>
               Remove unused rows. To compare another method, enter its estimate
-              in the last column for every row. The CSV stays in this tab.
+              in column four for every row. The CSV stays in this tab.
             </p>
             <a
               href={
@@ -45,6 +45,21 @@ export default function Compare({ parcels }: { parcels: Project[] }) {
               download="bull-field-check.csv"
             >
               Download parcel template ↓
+            </a>
+            <p>
+              Have independent Sentinel-2, PALSAR-2 and combined biomass
+              estimates? Use the seven-column file. Enter all three in Mg/ha for
+              each matched year and boundary. Exclude raw indices and radar
+              intensities.
+            </p>
+            <a
+              href={
+                "data:text/csv;charset=utf-8," +
+                encodeURIComponent(template(real, true))
+              }
+              download="bull-sensors.csv"
+            >
+              Download satellite template ↓
             </a>
             <label>
               Completed comparison CSV
@@ -94,11 +109,21 @@ export default function Compare({ parcels }: { parcels: Project[] }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {[report.bull, report.current].map(
+                  {[report.bull, report.current, ...report.sensors].map(
                     (m, i) =>
                       m && (
                         <tr key={i}>
-                          <th scope="row">{i ? "Current" : "Bull"}</th>
+                          <th scope="row">
+                            {
+                              [
+                                "Bull",
+                                "Current",
+                                "Sentinel-2",
+                                "PALSAR-2",
+                                "Combined",
+                              ][i]
+                            }
+                          </th>
                           <td>{num(m.bias, 2)}</td>
                           <td>{num(m.mae, 2)}</td>
                           <td>{num(m.rmse, 2)}</td>

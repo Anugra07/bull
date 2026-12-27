@@ -26,6 +26,7 @@ import {
   num,
 } from "@/lib/projects";
 import { Point, readShape, Shape, hectares, bounds } from "@/lib/parcel";
+import Brand from "./Brand";
 import Results from "./Results";
 const ParcelMap = dynamic(() => import("./Map"), {
   ssr: false,
@@ -370,6 +371,7 @@ function ParcelWorkspace({ selected }: { selected: string | null }) {
               report={project.report}
               shape={project.shape}
             />
+            <Brand key={"brand" + project.id} />
             <button
               className="refresh"
               onClick={() => choose(project.shape, project.name)}

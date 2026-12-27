@@ -1,6 +1,6 @@
-import { fromUrl } from "geotiff";
+import { rasterFile } from "./ranges";
 import { aggregate, Shape, tileWindow, years } from "./parcel";
-async function raster(
+export async function raster(
   year: number,
   sem: boolean,
   window: number[],
@@ -15,8 +15,7 @@ async function raster(
     stem +
     (sem ? "_uncertainty_sem" : "") +
     ".tif";
-  const options = { allowFullFile: false, blockSize: 65536 };
-  const file = await fromUrl(url, options, signal);
+  const file = await rasterFile(url, signal);
   const image = await file.getImage();
   const [x, y] = image.getOrigin(),
     [dx, dy] = image.getResolution();
@@ -30,16 +29,15 @@ async function raster(
     throw Error("Unexpected raster grid");
   return image.readRasters({ window, interleave: true, signal });
 }
-export async function analyze(shape: Shape) {
-  const window = tileWindow(shape);
-  const signal = AbortSignal.timeout(49000);
+export async function readLayers(window: number[]) {
+  const signal = AbortSignal.timeout(53000);
   const get = async (y: number, sem = false) => {
     try {
       return await raster(
         y,
         sem,
         window,
-        AbortSignal.any([signal, AbortSignal.timeout(18000)]),
+        AbortSignal.any([signal, AbortSignal.timeout(35000)]),
       );
     } catch (error) {
       if (signal.aborted) throw error;
@@ -50,5 +48,9 @@ export async function analyze(shape: Shape) {
     Promise.all(years.map((y) => get(y))),
     get(2025, true).catch(() => null),
   ]);
+  return { layers, sem };
+}
+export async function analyze(shape: Shape) {
+  const { layers, sem } = await readLayers(tileWindow(shape));
   return aggregate(shape, layers, sem);
 }

@@ -1,7 +1,7 @@
 import { readShape } from "@/lib/parcel";
 import { analyze } from "@/lib/ctrees";
 export const maxDuration = 60;
-import { vegetation } from "@/lib/vegetation";
+import { vegetation, interval } from "@/lib/vegetation";
 // Per-worker burst bound. Use an authenticated gateway for customer installations.
 import { maxBytes, readBody, workerPool } from "@/lib/traffic";
 const schedule = workerPool(3);
@@ -25,6 +25,16 @@ export async function POST(req: Request) {
   const layer = new URL(req.url).searchParams.get("layer");
   if (layer !== null && layer !== "vegetation" && layer !== "biomass")
     return reply({ error: "Unknown analysis layer." }, 400);
+  const params = new URL(req.url).searchParams;
+  const period = {
+    year: Number(params.get("year") ?? 2025),
+    quarter: Number(params.get("quarter") ?? 0),
+  };
+  try {
+    interval(period);
+  } catch {
+    return reply({ error: "Invalid observation period." }, 400);
+  }
   let shape;
   try {
     const data = await readBody(req);
@@ -49,8 +59,9 @@ export async function POST(req: Request) {
   if (budget < 1) return unavailable();
   budget--;
   const optical = layer === "vegetation";
-  const result = schedule(JSON.stringify([optical, shape]), () =>
-    optical ? vegetation(shape) : analyze(shape),
+  const result = schedule(
+    JSON.stringify([optical ? period : null, shape]),
+    () => (optical ? vegetation(shape, period) : analyze(shape)),
   );
   if (!result) return unavailable();
   try {

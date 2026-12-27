@@ -1,4 +1,4 @@
-# Bull 2.2 · Customer-hosted evaluation
+# Bull 2.3 · Customer-hosted evaluation
 
 This package runs on a customer-controlled machine with Node.js 24 LTS and npm. No database, billing setup or API keys are needed. Use a separate browser profile for evaluation. Use only approved, non-sensitive test parcels.
 
@@ -56,3 +56,28 @@ See /guide for methodology and attribution. CTrees-derived statistics from Yang 
 ## Review changes across saved parcels
 
 Use My parcels to rank changes since a selected year. Bull displays the latest saved analysis for each matching boundary and excludes the built-in example. Exact coordinate matches ignore ring starting point, order, direction and elevation. Review approximate or overlapping sites manually. A high rank alone cannot demonstrate a loss. The field inventory now identifies the most influential tree. Check its measurements first. See the [external harvest test](https://github.com/Anugra07/bull/blob/main/validation/README.md) for context.
+
+## Collections and monitoring
+
+In **My parcels → Screen a collection**, preview a WGS84 GeoJSON FeatureCollection of 1–500 features (8 MB limit). The browser submits one valid shape at a time. Pause or resume in the same tab. Download a CSV before leaving. Rows retain their source position and a status. Avoid overlapping boundaries. The duplicate guard only checks equivalent vertex sequences.
+
+For many parcels, run the grouped reader on the customer's machine after npm ci. Use a private directory outside the source tree. Replace the example paths below. The CLI reports completion on standard error and writes CSV on standard output. Use a fresh output filename.
+
+```sh
+umask 077
+npm run --silent batch -- /private/parcels.geojson > /private/screen.csv
+npm run --silent monitor -- /private/parcels.geojson /private/observations
+npm run --silent monitor -- /private/parcels.geojson /private/observations --watch
+```
+
+The batch tool shares nearby CTrees reads up to 228 × 228 cells and clips each shape independently. Separated sites require more calls. The CSV includes coverage, valid cells, ten dry biomass estimates and mean pixel uncertainty. Exit code 2 indicates incomplete results. Retry the affected rows when appropriate. No portfolio total is implied.
+
+The monitor sends each bounding box to Earth Search and reads Sentinel data from AWS. It checks sites sequentially. Use a small watchlist first. The newest eligible scene from the last 45 days must have at least 70% usable land. The first result sets a baseline. An older or repeated scene creates no alert. A gap over 60 days resets the baseline. By default an NDVI decline of at least 0.12 triggers review. Set BULL_NDVI_DROP in (0, 2] to customize this heuristic. Timing, vegetation cycles, clouds, shadows and coverage differences can cause false alarms. Inspect field records. The trigger cannot quantify loss or fire.
+
+The optional watch process waits 24 hours after each pass. Keep it running under the customer's supervision. No hosted scheduler or email is included. Newly triggered alerts go to standard output. The local monitor.json contains previous baselines, current checks, failures and cumulative alerts. Restrict permissions and set a retention policy. Failed observations preserve the baseline. Check the completion timestamp and errors after each pass. Avoid concurrent runs. After an interruption, verify no process is active before clearing an orphan monitor.json.lock.
+
+## Reports and evidence
+
+Use **Compare historical imagery** in Overview for two Sentinel-2 NDVI images within the same calendar quarter. Compare the actual dates and masks. Each mean uses its own clear pixels. **Brand a sustainability report** sets the organization, preparer and colour for a printable internal brief. Use A4 with browser headers disabled.
+
+Open /evidence for field limitations. The seven-column template in My parcels accepts three additional matched estimates from the evaluator. Enter dry biomass in Mg/ha using the same footprint, year and sampling design. Independent estimates must be available for every row. Keep a record of exclusions. The measured Kashmir plot comparison revealed large map discrepancies. Validate the workflow locally before relying on any stock figure.

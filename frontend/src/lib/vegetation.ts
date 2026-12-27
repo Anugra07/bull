@@ -1,4 +1,4 @@
-import { fromUrl } from "geotiff";
+import { rasterFile } from "./ranges";
 import proj4 from "proj4";
 import { booleanPointInPolygon } from "@turf/boolean-point-in-polygon";
 import { bounds, Shape } from "./parcel";
@@ -9,6 +9,7 @@ export type Vegetation = {
   ndvi: number;
   clear: number;
   total: number;
+  image: { width: number; height: number; pixels: string };
 };
 type Item = {
   id: string;
@@ -24,27 +25,61 @@ export function ndvi(red: number, nir: number) {
   return red > 0 && nir > 0 ? (nir - red) / (nir + red) : null;
 }
 // Independent greenness check. No optical index is substituted for biomass.
-export async function vegetation(shape: Shape): Promise<Vegetation> {
-  const signal = AbortSignal.timeout(49000);
+export type Period = { year: number; quarter: number } | { recent: true };
+export function interval(period: Period, now = new Date()) {
+  if ("recent" in period)
+    return (
+      new Date(+now - 45 * 86400000).toISOString() + "/" + now.toISOString()
+    );
+  const { year, quarter } = period;
+  if (
+    !Number.isInteger(year) ||
+    year < 2018 ||
+    year > now.getUTCFullYear() ||
+    !Number.isInteger(quarter) ||
+    quarter < 0 ||
+    quarter > 4
+  )
+    throw Error("Choose a valid year and quarter.");
+  const start = (quarter ? quarter - 1 : 0) * 3;
+  return (
+    new Date(Date.UTC(year, start, 1)).toISOString().slice(0, 10) +
+    "T00:00:00Z/" +
+    new Date(Date.UTC(year, quarter ? quarter * 3 : 12, 0))
+      .toISOString()
+      .slice(0, 10) +
+    "T23:59:59Z"
+  );
+}
+export async function vegetation(
+  shape: Shape,
+  period: Period = { year: 2025, quarter: 0 },
+): Promise<Vegetation> {
+  const signal = AbortSignal.timeout("recent" in period ? 150000 : 51000);
   try {
     return await queryScene(
       shape,
-      AbortSignal.any([signal, AbortSignal.timeout(22000)]),
+      period,
+      AbortSignal.any([
+        signal,
+        AbortSignal.timeout("recent" in period ? 85000 : 36000),
+      ]),
     );
   } catch (e) {
     if (e instanceof Error && e.message.startsWith("No clear")) throw e;
     if (signal.aborted) throw e;
-    return queryScene(shape, signal);
+    return queryScene(shape, period, signal);
   }
 }
 async function queryScene(
   shape: Shape,
+  period: Period,
   signal: AbortSignal,
 ): Promise<Vegetation> {
   const query = new URLSearchParams({
     collections: "sentinel-2-l2a",
     bbox: bounds(shape).join(","),
-    datetime: "2025-01-01T00:00:00Z/2025-12-31T23:59:59Z",
+    datetime: interval(period),
     limit: "50",
     query: JSON.stringify({ "eo:cloud_cover": { lt: 10 } }),
   });
@@ -60,8 +95,10 @@ async function queryScene(
         i.properties["earthsearch:boa_offset_applied"] === true &&
         /^32[67]\d\d$/.test(String(i.properties["proj:epsg"])),
     )
-    .sort(
-      (a, b) => a.properties["eo:cloud_cover"] - b.properties["eo:cloud_cover"],
+    .sort((a, b) =>
+      "recent" in period
+        ? Date.parse(b.properties.datetime) - Date.parse(a.properties.datetime)
+        : a.properties["eo:cloud_cover"] - b.properties["eo:cloud_cover"],
     )[0];
   if (!scene) throw Error("No clear single scene found for this parcel.");
   const epsg = scene.properties["proj:epsg"];
@@ -89,8 +126,7 @@ async function queryScene(
       )
     )
       throw Error("Unexpected scene");
-    const options = { allowFullFile: false, blockSize: 65536 };
-    const tif = await fromUrl(url, options, signal);
+    const tif = await rasterFile(url, signal);
     const img = await tif.getImage();
     const [x, y] = img.getOrigin(),
       [dx, dy] = img.getResolution();
@@ -139,6 +175,8 @@ async function queryScene(
     read(red, 2),
     read(nir, 2),
   ]);
+  // 0 is masked. Codes 1..255 cover NDVI -1..1. Summary uses unquantized values.
+  const pixels = Buffer.alloc(w * h);
   let total = 0,
     clear = 0,
     sum = 0;
@@ -163,6 +201,7 @@ async function queryScene(
       }
       const value = ndvi(redSum, nirSum);
       if (value !== null) {
+        pixels[row * w + col] = 1 + Math.round((1 + value) * 127);
         sum += value;
         clear++;
       }
@@ -177,5 +216,6 @@ async function queryScene(
     clear,
     total,
     ndvi: sum / clear,
+    image: { width: w, height: h, pixels: pixels.toString("base64") },
   };
 }

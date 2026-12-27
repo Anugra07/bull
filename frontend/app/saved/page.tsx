@@ -38,6 +38,9 @@ export default function Saved() {
         Import an exported boundary to refresh it on another device.
       </p>
       {error && <p role="alert">{error}</p>}
+      <Link className="btn dark" href="/batch">
+        Screen a collection →
+      </Link>
       <Portfolio list={list} />
       {list.length === 0 ? (
         <div className="empty">

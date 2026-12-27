@@ -40,3 +40,4 @@ jobs:
           fi
           python3 tests/browser.py http://127.0.0.1:3000 offline
           python3 tests/compare.py http://127.0.0.1:3000
+          python3 tests/enterprise.py http://127.0.0.1:3000

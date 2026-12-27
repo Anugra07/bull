@@ -16,6 +16,7 @@ import { num } from "@/lib/projects";
 import { inventory } from "@/lib/inventory";
 import { Greenness, Scenario } from "./Checks";
 import type { Shape } from "@/lib/parcel";
+import History from "./History";
 import Link from "next/link";
 function Chart({ s }: { s: number[] }) {
   const [active, select] = useState(9);
@@ -270,12 +271,14 @@ export default function Results({
                 : "Mean pixel uncertainty is " +
                   num(r.uncertainty) +
                   " Mg/ha."}{" "}
-              Small changes may reflect map noise. Check field plots before
-              acting.
+              Map estimates can differ sharply from field plots. Check local
+              inventories before acting.{" "}
+              <Link href="/evidence">See field results</Link>
             </p>
           </div>
         </div>
         <Greenness shape={shape} />
+        <History shape={shape} />
       </div>
       <div className={tab === 1 ? "detail" : "detail onlyPrint"}>
         <h2>2026 biomass outlook</h2>
@@ -310,6 +313,7 @@ export default function Results({
           No estimate of additionality, future credits or avoided emissions. A
           long-term projection requires a defensible project baseline.
         </div>
+        <Link href="/evidence">Regional accuracy and uncertainty →</Link>
         <Scenario ha={r.ha} />
       </div>
       {tab === 2 && <Field r={r} />}

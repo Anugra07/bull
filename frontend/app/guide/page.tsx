@@ -56,14 +56,17 @@ export default function Guide() {
         On request, we query{" "}
         <a href="https://earth-search.aws.element84.com/v1">Earth Search</a>{" "}
         with your bounding box and choose the lowest reported cloud cover from
-        up to 50 matching 2025 scenes. We require offset-corrected Sentinel-2
-        L2A data and one scene covering the parcel. We average four red and
-        near-infrared readings per 20 m cell, then calculate (NIR − red) / (NIR
-        + red). We average valid cells with centers inside the parcel, retaining
-        vegetation and bare ground classes only. Below 70% clear land coverage,
-        the check abstains. Season, shadows and soil affect greenness.
+        up to 50 matches in 2025 or each selected quarter. Historical images use
+        a fixed NDVI colour scale. Each date has its own mask. We require
+        offset-corrected Sentinel-2 L2A data and one scene covering the parcel.
+        We average four red and near-infrared readings per 20 m cell, then
+        calculate (NIR − red) / (NIR + red). We average valid cells with centers
+        inside the parcel, retaining vegetation and bare ground classes only.
+        Below 70% clear land coverage, the check abstains. Season, shadows and
+        soil affect greenness.
       </p>
       <h2>Forecast checks</h2>
+      <Link href="/evidence">View regional results and field benchmarks →</Link>
       <p>
         We compare carrying the latest value forward with adding the annualized
         change over the last three years, floored at zero. Across 66 one-year

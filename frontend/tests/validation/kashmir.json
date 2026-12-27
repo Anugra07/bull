@@ -1,0 +1,61 @@
+{
+  "total": 275,
+  "valid": 275,
+  "matched": 273,
+  "raw": {
+    "mae": 513.39,
+    "rmse": 603.83,
+    "bias": -510.37,
+    "low": 417.32,
+    "high": 575.91
+  },
+  "models": {
+    "Raw CTrees": {
+      "mae": 514.83,
+      "rmse": 605.15,
+      "bias": -511.79,
+      "low": 418.26,
+      "high": 578.25
+    },
+    "Training mean": {
+      "mae": 276.66,
+      "rmse": 338.9,
+      "bias": -4.4,
+      "low": 243.55,
+      "high": 329.83
+    },
+    "NDVI": {
+      "mae": 148.47,
+      "rmse": 217.34,
+      "bias": -4.05,
+      "low": 118.24,
+      "high": 202.45
+    },
+    "Local CTrees": {
+      "mae": 268.71,
+      "rmse": 330.55,
+      "bias": -4.3,
+      "low": 232.5,
+      "high": 327.71
+    },
+    "CTrees + NDVI": {
+      "mae": 150.99,
+      "rmse": 214.46,
+      "bias": -4.4,
+      "low": 122.85,
+      "high": 202.88
+    }
+  },
+  "counts": {
+    "ANA": 59,
+    "BAA": 32,
+    "BND": 14,
+    "BUD": 32,
+    "GND": 21,
+    "KUL": 14,
+    "KUP": 60,
+    "PWM": 21,
+    "SXR": 12,
+    "SYN": 8
+  }
+}

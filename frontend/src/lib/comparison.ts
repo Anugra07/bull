@@ -4,13 +4,14 @@ import type { Project } from "./projects";
 import { years } from "./parcel";
 
 const header = ["parcel_id", "year", "field_mg_ha", "current_method_mg_ha"];
-export function template(parcels: Project[]) {
+const extra = ["sentinel2_mg_ha", "palsar2_mg_ha", "fusion_mg_ha"];
+export function template(parcels: Project[], multi = false) {
   return Papa.unparse(
     [
-      header,
+      multi ? [...header, ...extra] : header,
       ...parcels
         .filter((p) => p.id !== "example")
-        .map((p) => [p.id, "", "", ""]),
+        .map((p) => [p.id, "", "", "", ...(multi ? extra.map(() => "") : [])]),
     ],
     { escapeFormulae: true },
   );
@@ -29,14 +30,19 @@ export function compare(parcels: Project[], csv: string) {
     skipEmptyLines: "greedy",
     delimiter: ",",
   });
+  const columns = data.shift();
+  const multi = columns?.length === 7;
+  const schema = multi ? [...header, ...extra] : header;
   if (
     errors.length ||
-    data.shift()?.join(",") !== header.join(",") ||
+    !columns ||
+    columns.length !== schema.length ||
+    columns.some((v, i) => v !== schema[i]) ||
     data.length < 1 ||
     data.length > 500
   )
     throw Error(
-      "Use the template with 1–500 parcel rows. Keep all four columns.",
+      "Use the template with 1–500 parcel rows. Keep the template columns.",
     );
   const byID = new Map(
     parcels.filter((p) => p.id !== "example").map((p) => [p.id, p]),
@@ -47,7 +53,7 @@ export function compare(parcels: Project[], csv: string) {
       const [id, year, field, current] = values.map((v) => v.trim());
       const p = byID.get(id);
       const row = "Row " + (i + 2) + ". ";
-      if (values.length !== 4 || !p)
+      if (values.length !== schema.length || !p)
         throw Error(
           row +
             "Use a saved parcel ID from this browser. The example is excluded.",
@@ -78,6 +84,7 @@ export function compare(parcels: Project[], csv: string) {
         field: ref,
         value,
         delta: value - ref,
+        sensors: values.slice(4).map((v) => number(v.trim()) - ref),
         current: current === "" ? null : number(current) - ref,
       };
     })
@@ -91,6 +98,9 @@ export function compare(parcels: Project[], csv: string) {
     );
   return {
     pairs,
+    sensors: multi
+      ? extra.map((_, i) => metrics(pairs.map((p) => p.sensors[i])))
+      : [],
     bull: metrics(pairs.map((p) => p.delta)),
     current: benchmark.length ? metrics(benchmark) : null,
   };
